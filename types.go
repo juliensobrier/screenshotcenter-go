@@ -80,6 +80,37 @@ type BatchCreateParams struct {
 	Extra map[string]string
 }
 
+// Crawl represents a crawl job resource.
+type Crawl struct {
+	ID              int64         `json:"id"`
+	Status          string        `json:"status"`
+	Domain          string        `json:"domain"`
+	StartURL        string        `json:"start_url"`
+	MaxURLs         int           `json:"max_urls"`
+	TotalDiscovered int           `json:"total_discovered"`
+	Processed       int           `json:"processed"`
+	Failed          int           `json:"failed"`
+	Error           string        `json:"error"`
+	CreatedAt       string        `json:"created_at"`
+	Started         int64         `json:"started"`
+	Finished        int64         `json:"finished"`
+	Screenshots     []interface{} `json:"screenshots"`
+}
+
+// CrawlCreateParams holds optional parameters for crawl creation (matching screenshot params).
+type CrawlCreateParams struct {
+	Country     string
+	Lang        string
+	TZ          string
+	FullPage    *bool
+	Shots       *int
+	HTML        *bool
+	PDF         *bool
+	Video       *bool
+	VideoLength *int
+	Extra       map[string]string
+}
+
 // WaitForOptions configures polling behaviour.
 type WaitForOptions struct {
 	Interval int64 // milliseconds between polls (default 2000)

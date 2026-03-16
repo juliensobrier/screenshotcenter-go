@@ -34,6 +34,7 @@ type Client struct {
 
 	Screenshot *ScreenshotNamespace
 	Batch      *BatchNamespace
+	Crawl      *CrawlNamespace
 	Account    *AccountNamespace
 }
 
@@ -51,6 +52,7 @@ func NewWithOptions(apiKey, baseURL string, transport Transport) *Client {
 	}
 	c.Screenshot = &ScreenshotNamespace{client: c}
 	c.Batch = &BatchNamespace{client: c}
+	c.Crawl = &CrawlNamespace{client: c}
 	c.Account = &AccountNamespace{client: c}
 	return c
 }

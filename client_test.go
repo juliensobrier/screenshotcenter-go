@@ -543,6 +543,63 @@ func TestScreenshotFailedError_ErrorString(t *testing.T) {
 	}
 }
 
+// ── steps / trackers via Extra map ────────────────────────────────────────
+
+func TestScreenshot_Create_StepsViaExtra(t *testing.T) {
+	c, m := makeClient(jsonResponse(fixtureShot, 200))
+	stepsJSON := `[{"command":"click","element":"#accept"},{"command":"sleep","value":2}]`
+	_, _ = c.Screenshot.Create("https://example.com", &sc.CreateParams{
+		Extra: map[string]string{"steps": stepsJSON},
+	})
+	u := lastURL(m)
+	got := u.Query().Get("steps")
+	if got != stepsJSON {
+		t.Errorf("expected steps=%s, got %s", stepsJSON, got)
+	}
+}
+
+func TestScreenshot_Create_TrackersViaExtra(t *testing.T) {
+	c, m := makeClient(jsonResponse(fixtureShot, 200))
+	trackersJSON := `[{"id":"ga","name":"GA","value":"UA-12345"}]`
+	_, _ = c.Screenshot.Create("https://example.com", &sc.CreateParams{
+		Extra: map[string]string{"trackers": trackersJSON},
+	})
+	u := lastURL(m)
+	got := u.Query().Get("trackers")
+	if got != trackersJSON {
+		t.Errorf("expected trackers=%s, got %s", trackersJSON, got)
+	}
+}
+
+func TestScreenshot_Create_StepsViaExtra_IsValidJSON(t *testing.T) {
+	c, m := makeClient(jsonResponse(fixtureShot, 200))
+	steps := []map[string]interface{}{{"command": "click", "element": "button"}}
+	stepsBytes, _ := json.Marshal(steps)
+	_, _ = c.Screenshot.Create("https://example.com", &sc.CreateParams{
+		Extra: map[string]string{"steps": string(stepsBytes)},
+	})
+	u := lastURL(m)
+	got := u.Query().Get("steps")
+	var parsed []map[string]interface{}
+	if err := json.Unmarshal([]byte(got), &parsed); err != nil {
+		t.Fatalf("steps param is not valid JSON: %v", err)
+	}
+	if len(parsed) != 1 || parsed[0]["command"] != "click" {
+		t.Errorf("unexpected parsed steps: %v", parsed)
+	}
+}
+
+func TestScreenshot_Create_PrimitiveTagViaExtra(t *testing.T) {
+	c, m := makeClient(jsonResponse(fixtureShot, 200))
+	_, _ = c.Screenshot.Create("https://example.com", &sc.CreateParams{
+		Extra: map[string]string{"tag": "homepage"},
+	})
+	u := lastURL(m)
+	if u.Query().Get("tag") != "homepage" {
+		t.Error("tag param missing or wrong")
+	}
+}
+
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 func cloneMap(m map[string]interface{}) map[string]interface{} {
